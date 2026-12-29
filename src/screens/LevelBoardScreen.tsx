@@ -8,6 +8,7 @@ import { colors } from '../theme/colors';
 import { LEVELS } from '../game/levels';
 import { useGameState } from '../game/useGameState';
 import { recordLevelResult } from '../storage/progress';
+import { maybeRequestReview } from '../storage/reviewPrompt';
 import { NumberBlock } from '../components/NumberBlock';
 import { Pile, Rect } from '../components/Pile';
 import { Footer } from '../components/Footer';
@@ -85,6 +86,12 @@ export function LevelBoardScreen({ route, navigation }: Props) {
 
   const isLastLevel = level.id === LEVELS.length;
 
+  // Asked as the win card closes, so Apple's sheet never lands on top of it.
+  const closeWin = () => {
+    setWinVisible(false);
+    maybeRequestReview(level.id).catch(() => {});
+  };
+
   return (
     <SafeAreaView style={globalStyles.screen}>
       <View style={styles.header}>
@@ -138,15 +145,15 @@ export function LevelBoardScreen({ route, navigation }: Props) {
         stars={stars}
         isLastLevel={isLastLevel}
         onReplay={() => {
-          setWinVisible(false);
+          closeWin();
           resetLevel();
         }}
         onNextLevel={() => {
-          setWinVisible(false);
+          closeWin();
           navigation.replace('LevelBoard', { levelId: level.id + 1 });
         }}
         onLevelSelect={() => {
-          setWinVisible(false);
+          closeWin();
           navigation.navigate('LevelSelect');
         }}
       />
